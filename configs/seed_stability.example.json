@@ -1,0 +1,203 @@
+{
+  "study": {
+    "seeds": [
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "evaluation_seed": 2025,
+    "hvg": 2000,
+    "metric_sample": 1000,
+    "mode": "benchmark",
+    "compute_mode": "auto",
+    "create_counts_if_missing": true,
+    "metrics": [
+      "pairwise_distance_spearman",
+      "EMD",
+      "ARI",
+      "silhouette",
+      "trustworthiness_continuity"
+    ]
+  },
+  "datasets": [
+    {
+      "id": "DE_0.1",
+      "file": "de.prob_0.1.h5ad",
+      "label_key": "Group",
+      "data_type": "simulation"
+    },
+    {
+      "id": "Dropout_0.8",
+      "file": "Dropout_0.8.h5ad",
+      "label_key": "Group",
+      "data_type": "simulation"
+    },
+    {
+      "id": "Zeisel",
+      "file": "ZeiselBrain_seurat.h5ad",
+      "label_key": "level1class",
+      "data_type": "realdata"
+    }
+  ],
+  "experiments": [
+    {
+      "task": "visualization",
+      "method": "pca",
+      "dimensions": [
+        2
+      ],
+      "params": {}
+    },
+    {
+      "task": "visualization",
+      "method": "tsne",
+      "dimensions": [
+        2
+      ],
+      "params": {
+        "perplexity": 30
+      }
+    },
+    {
+      "task": "visualization",
+      "method": "umap",
+      "dimensions": [
+        2
+      ],
+      "params": {
+        "n_neighbors": 15,
+        "min_dist": 0.1
+      }
+    },
+    {
+      "task": "visualization",
+      "method": "phate",
+      "dimensions": [
+        2
+      ],
+      "params": {
+        "knn": 36,
+        "decay": 15
+      }
+    },
+    {
+      "task": "visualization",
+      "method": "pacmap",
+      "dimensions": [
+        2
+      ],
+      "params": {
+        "n_neighbors": 10,
+        "fp_ratio": 2
+      }
+    },
+    {
+      "task": "visualization",
+      "method": "localpacmap",
+      "dimensions": [
+        2
+      ],
+      "params": {
+        "n_neighbors": 10,
+        "low_dist_thres": 10
+      }
+    },
+    {
+      "task": "visualization",
+      "method": "scvi",
+      "dimensions": [
+        2
+      ],
+      "params": {
+        "n_layers": 2,
+        "dropout_rate": 0.1
+      }
+    },
+    {
+      "task": "visualization",
+      "method": "ldvae",
+      "dimensions": [
+        2
+      ],
+      "params": {
+        "lr": 0.005,
+        "max_epochs": 250
+      }
+    },
+    {
+      "task": "visualization",
+      "method": "cellvgae",
+      "dimensions": [
+        2
+      ],
+      "params": {
+        "k": 10,
+        "epochs": 50
+      }
+    },
+    {
+      "task": "representation",
+      "method": "pca",
+      "dimensions": [
+        20
+      ],
+      "params": {}
+    },
+    {
+      "task": "representation",
+      "method": "umap",
+      "dimensions": [
+        20
+      ],
+      "params": {
+        "n_neighbors": 15,
+        "min_dist": 0.1
+      }
+    },
+    {
+      "task": "representation",
+      "method": "scvi",
+      "dimensions": [
+        20
+      ],
+      "params": {
+        "n_layers": 2,
+        "dropout_rate": 0.1
+      }
+    },
+    {
+      "task": "representation",
+      "method": "ldvae",
+      "dimensions": [
+        20
+      ],
+      "params": {
+        "lr": 0.005,
+        "max_epochs": 250
+      }
+    },
+    {
+      "task": "representation",
+      "method": "cellvgae",
+      "dimensions": [
+        20
+      ],
+      "params": {
+        "k": 10,
+        "epochs": 50
+      }
+    },
+    {
+      "task": "native",
+      "method": "scgnn",
+      "dimensions": [
+        128
+      ],
+      "params": {
+        "em_iteration": 2
+      }
+    }
+  ]
+}

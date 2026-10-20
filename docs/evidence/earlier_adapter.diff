@@ -1,0 +1,121 @@
+--- cellvgae.py.before_scanpy_knn
++++ methods/cellvgae.py
+@@ -3,13 +3,16 @@
+ from __future__ import annotations
+ 
+ import glob
++import json
+ import os
++import uuid
+ from typing import Optional, Sequence
+ 
+ import numpy as np
+ from anndata import AnnData
+ 
+-from ._utils import get_input_matrix, load_embedding_file, package_version, run_command, selected_gene_count, store_embedding
++from dimension_policy import validate_embedding_dimension
++from ._utils import get_input_matrix, load_embedding_file, run_command, selected_gene_count, store_embedding
+ 
+ 
+ def run_cellvgae(
+@@ -24,7 +27,7 @@
+     raw_counts: bool = True,
+     hvg: Optional[int] = 2000,
+     khvg: Optional[int] = 1000,
+-    graph_type: str = "KNN Faiss",
++    graph_type: str = "KNN Scanpy",
+     k: int = 10,
+     graph_metric: str = "euclidean",
+     latent_dim: Optional[int] = None,
+@@ -36,6 +39,7 @@
+     dense_input_h5ad: bool = True,
+     cuda_visible_devices: Optional[str] = None,
+     copy: bool = False,
++    seed: Optional[int] = None,
+ ) -> AnnData:
+     """Run CellVGAE through its CLI and load the resulting latent embedding."""
+     out = adata.copy() if copy else adata
+@@ -67,6 +71,8 @@
+     khvg_use = min(int(khvg), hvg_use) if khvg is not None else hvg_use
+ 
+     runtime = 0.0
++    runtime_metadata = {"cellvgae_graph_patch_applied": False,
++                        "cellvgae_provenance": "existing_embedding_not_verified"}
+     if run_external:
+         cmd = [
+             python_executable,
+@@ -116,7 +122,32 @@
+         env = {}
+         if cuda_visible_devices is not None:
+             env["CUDA_VISIBLE_DEVICES"] = cuda_visible_devices
++        # Both ordinary and seeded runs use the same runtime graph correction.
++        metadata_path = os.path.join(output_dir, "cellvgae_runtime_" + uuid.uuid4().hex + ".json")
++        launcher = [python_executable,
++                    os.path.join(os.path.dirname(__file__), "_run_cellvgae_seeded.py"),
++                    "--runtime-metadata", metadata_path]
++        if seed is not None:
++            launcher.extend(["--model-seed", str(int(seed))])
++            env["PYTHONHASHSEED"] = str(int(seed))
++        cmd = launcher + ["--"] + cmd[3:]
+         runtime = run_command(cmd, log_path=os.path.join(output_dir, "cellvgae.log"), env=env)
++        with open(metadata_path, encoding="utf-8") as handle:
++            runtime_metadata = json.load(handle)
++        if not runtime_metadata.get("cellvgae_runtime_completed"):
++            raise RuntimeError("CellVGAE runtime did not confirm completion.")
++        if (runtime_metadata.get("cellvgae_effective_graph_type") == "KNN Scanpy"
++                and not runtime_metadata.get("cellvgae_graph_patch_applied")):
++            raise RuntimeError("CellVGAE Scanpy graph correction was not applied.")
++        runtime_metadata["cellvgae_runtime_metadata_path"] = metadata_path
++        # AnnData .uns serialization cannot represent a JSON null seed.
++        if runtime_metadata.get("cellvgae_model_seed") is None:
++            runtime_metadata["cellvgae_model_seed"] = "uncontrolled"
++        current_embedding = runtime_metadata["cellvgae_runtime_embedding_path"]
++        if (embedding_path is not None
++                and os.path.realpath(embedding_path) != os.path.realpath(current_embedding)):
++            raise ValueError("embedding_path must identify the embedding produced by this CellVGAE run.")
++        embedding_path = current_embedding
+ 
+     if embedding_path is None:
+         candidates = []
+@@ -127,7 +158,7 @@
+         embedding_path = sorted(candidates)[0]
+ 
+     embedding = load_embedding_file(embedding_path, expected_rows=out.n_obs)
+-    expected_dims = n_components if embedding.shape[1] == n_components else None
++    validate_embedding_dimension("CellVGAE", embedding.shape[1], n_components)
+ 
+     store_embedding(
+         out,
+@@ -135,9 +166,11 @@
+         embedding=embedding,
+         method="CellVGAE",
+         runtime=runtime,
+-        expected_dims=expected_dims,
++        expected_dims=n_components,
+         params={
+             "input_h5ad_path": input_h5ad_path,
++            "seed_policy": "seeded_launcher" if seed is not None else "uncontrolled_legacy",
++            "seed": int(seed) if seed is not None else "uncontrolled",
+             "effective_input_h5ad_path": effective_input_h5ad_path,
+             "output_dir": output_dir,
+             "embedding_path": embedding_path,
+@@ -146,8 +179,9 @@
+             "hvg_key": hvg_key,
+             "dense_input_h5ad": dense_input_h5ad,
+             "raw_counts": raw_counts,
+-            "version": package_version("cellvgae"),
+-            "compute_device": "CPU" if cuda_visible_devices == "" else "GPU/CPU decided by CellVGAE runtime",
++            "version": runtime_metadata.get("cellvgae_runtime_version", "unknown"),
++            "compute_device": runtime_metadata.get(
++                "cellvgae_runtime_device", "not verified (existing embedding)"),
+             "cuda_visible_devices": cuda_visible_devices,
+             "hvg": hvg_use,
+             "khvg": khvg_use,
+@@ -157,6 +191,7 @@
+             "latent_dim": latent_dim,
+             "epochs": epochs,
+             "n_hvg": selected_gene_count(out),
++            **runtime_metadata,
+         },
+     )
+     return out

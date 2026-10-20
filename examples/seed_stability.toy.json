@@ -1,0 +1,17 @@
+{
+  "study": {
+    "seeds": [2021, 2022, 2023, 2024, 2025],
+    "evaluation_seed": 2025,
+    "hvg": 100,
+    "metric_sample": 100,
+    "mode": "benchmark",
+    "compute_mode": "cpu",
+    "create_counts_if_missing": false,
+    "metrics": ["pairwise_distance_spearman", "EMD", "ARI", "silhouette", "trustworthiness_continuity"]
+  },
+  "datasets": [{"id": "Cells_160", "file": "Cells_160.h5ad", "label_key": "Group", "data_type": "simulation"}],
+  "experiments": [
+    {"task": "visualization", "method": "pca", "dimensions": [2], "params": {}},
+    {"task": "visualization", "method": "tsne", "dimensions": [2], "params": {"perplexity": 30}}
+  ]
+}

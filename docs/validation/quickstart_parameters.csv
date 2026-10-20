@@ -1,0 +1,2 @@
+obsm_key,input_layer,n_components,hvg_only,hvg_key,n_hvg,seed,version,compute_device,svd_solver,explained_variance_ratio,runtime_seconds,method,obsm_key,date,dimension_policy,actual_dimension,configured_method_params,input_audit_passed,evaluation_seed,input_audit_strict,input_counts_audit_source,input_counts_like,input_n_cells,input_n_genes
+X_pca_2D,log1p,2,True,highly_variable,100,2025,1.3.2,CPU,auto,"[0.14228518307209015, 0.12314219772815704]",0.007658958435058594,PCA,X_pca_2D,2026-10-16T12:15:21+08:00,explicit,2,{},True,2025,True,counts,True,160,300

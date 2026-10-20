@@ -1,0 +1,274 @@
+{
+  "study": {
+    "design": "one_factor_at_a_time",
+    "seed": 2025,
+    "hvg": 2000,
+    "metric_sample": 1000,
+    "mode": "benchmark",
+    "compute_mode": "auto",
+    "create_counts_if_missing": true,
+    "metrics": [
+      "pairwise_distance_spearman",
+      "EMD",
+      "ARI",
+      "silhouette",
+      "trustworthiness_continuity"
+    ]
+  },
+  "datasets": [
+    {
+      "id": "DE_0.1",
+      "file": "de.prob_0.1.h5ad",
+      "label_key": "Group",
+      "data_type": "simulation",
+      "condition": "reference condition"
+    },
+    {
+      "id": "DE_0.01",
+      "file": "de.prob_0.01.h5ad",
+      "label_key": "Group",
+      "data_type": "simulation",
+      "condition": "weak signal"
+    },
+    {
+      "id": "Dropout_0.8",
+      "file": "Dropout_0.8.h5ad",
+      "label_key": "Group",
+      "data_type": "simulation",
+      "condition": "high noise"
+    },
+    {
+      "id": "Cell_types_23",
+      "file": "cluster_23.h5ad",
+      "label_key": "Group",
+      "data_type": "simulation",
+      "condition": "complex cellular composition"
+    },
+    {
+      "id": "Zeisel",
+      "file": "ZeiselBrain_seurat.h5ad",
+      "label_key": "level1class",
+      "data_type": "realdata",
+      "condition": "heterogeneous real-world dataset"
+    }
+  ],
+  "experiments": [
+    {
+      "method": "tsne",
+      "dimensions": [
+        2
+      ],
+      "parameters": [
+        {
+          "name": "perplexity",
+          "levels": [
+            5,
+            30,
+            50
+          ],
+          "reference": 30
+        }
+      ]
+    },
+    {
+      "method": "umap",
+      "dimensions": [
+        2,
+        20
+      ],
+      "parameters": [
+        {
+          "name": "n_neighbors",
+          "levels": [
+            5,
+            15,
+            50
+          ],
+          "reference": 15
+        },
+        {
+          "name": "min_dist",
+          "levels": [
+            0.0,
+            0.1,
+            0.5
+          ],
+          "reference": 0.1
+        }
+      ]
+    },
+    {
+      "method": "phate",
+      "dimensions": [
+        2
+      ],
+      "parameters": [
+        {
+          "name": "knn",
+          "levels": [
+            5,
+            36,
+            50
+          ],
+          "reference": 36
+        },
+        {
+          "name": "decay",
+          "levels": [
+            10,
+            15,
+            40
+          ],
+          "reference": 15
+        }
+      ]
+    },
+    {
+      "method": "pacmap",
+      "dimensions": [
+        2
+      ],
+      "parameters": [
+        {
+          "name": "n_neighbors",
+          "levels": [
+            5,
+            10,
+            30
+          ],
+          "reference": 10
+        },
+        {
+          "name": "fp_ratio",
+          "levels": [
+            1.0,
+            2.0,
+            4.0
+          ],
+          "reference": 2.0
+        }
+      ]
+    },
+    {
+      "method": "localpacmap",
+      "dimensions": [
+        2
+      ],
+      "parameters": [
+        {
+          "name": "n_neighbors",
+          "levels": [
+            5,
+            10,
+            30
+          ],
+          "reference": 10
+        },
+        {
+          "name": "low_dist_thres",
+          "levels": [
+            5,
+            10,
+            20
+          ],
+          "reference": 10
+        }
+      ]
+    },
+    {
+      "method": "scvi",
+      "dimensions": [
+        20
+      ],
+      "parameters": [
+        {
+          "name": "n_layers",
+          "levels": [
+            1,
+            2,
+            3
+          ],
+          "reference": 2
+        },
+        {
+          "name": "dropout_rate",
+          "levels": [
+            0.0,
+            0.1,
+            0.3
+          ],
+          "reference": 0.1
+        }
+      ]
+    },
+    {
+      "method": "ldvae",
+      "dimensions": [
+        20
+      ],
+      "parameters": [
+        {
+          "name": "lr",
+          "levels": [
+            0.001,
+            0.005,
+            0.01
+          ],
+          "reference": 0.005
+        },
+        {
+          "name": "max_epochs",
+          "levels": [
+            100,
+            250,
+            500
+          ],
+          "reference": 250
+        }
+      ]
+    },
+    {
+      "method": "cellvgae",
+      "dimensions": [
+        20
+      ],
+      "parameters": [
+        {
+          "name": "k",
+          "levels": [
+            5,
+            10,
+            30
+          ],
+          "reference": 10
+        },
+        {
+          "name": "epochs",
+          "levels": [
+            25,
+            50,
+            100
+          ],
+          "reference": 50
+        }
+      ]
+    },
+    {
+      "method": "scgnn",
+      "dimensions": [
+        128
+      ],
+      "parameters": [
+        {
+          "name": "regu_epochs",
+          "levels": [
+            25,
+            50,
+            100
+          ],
+          "reference": 50
+        }
+      ]
+    }
+  ]
+}

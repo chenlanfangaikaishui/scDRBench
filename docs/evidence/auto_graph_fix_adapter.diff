@@ -1,0 +1,87 @@
+--- methods__cellvgae.py
++++ methods/cellvgae.py
+@@ -3,14 +3,16 @@
+ from __future__ import annotations
+ 
+ import glob
++import json
+ import os
++import uuid
+ from typing import Optional, Sequence
+ 
+ import numpy as np
+ from anndata import AnnData
+ 
+ from dimension_policy import validate_embedding_dimension
+-from ._utils import get_input_matrix, load_embedding_file, package_version, run_command, selected_gene_count, store_embedding
++from ._utils import get_input_matrix, load_embedding_file, run_command, selected_gene_count, store_embedding
+ 
+ 
+ def run_cellvgae(
+@@ -69,6 +71,8 @@
+     khvg_use = min(int(khvg), hvg_use) if khvg is not None else hvg_use
+ 
+     runtime = 0.0
++    runtime_metadata = {"cellvgae_graph_patch_applied": False,
++                        "cellvgae_provenance": "existing_embedding_not_verified"}
+     if run_external:
+         cmd = [
+             python_executable,
+@@ -118,14 +122,32 @@
+         env = {}
+         if cuda_visible_devices is not None:
+             env["CUDA_VISIBLE_DEVICES"] = cuda_visible_devices
++        # Both ordinary and seeded runs use the same runtime graph correction.
++        metadata_path = os.path.join(output_dir, "cellvgae_runtime_" + uuid.uuid4().hex + ".json")
++        launcher = [python_executable,
++                    os.path.join(os.path.dirname(__file__), "_run_cellvgae_seeded.py"),
++                    "--runtime-metadata", metadata_path]
+         if seed is not None:
+-            # Launch the installed official module after initializing its RNGs.
+-            # This changes neither the model architecture nor its CLI options.
+-            cmd = [python_executable,
+-                   os.path.join(os.path.dirname(__file__), "_run_cellvgae_seeded.py"),
+-                   "--model-seed", str(int(seed)), "--"] + cmd[3:]
++            launcher.extend(["--model-seed", str(int(seed))])
+             env["PYTHONHASHSEED"] = str(int(seed))
++        cmd = launcher + ["--"] + cmd[3:]
+         runtime = run_command(cmd, log_path=os.path.join(output_dir, "cellvgae.log"), env=env)
++        with open(metadata_path, encoding="utf-8") as handle:
++            runtime_metadata = json.load(handle)
++        if not runtime_metadata.get("cellvgae_runtime_completed"):
++            raise RuntimeError("CellVGAE runtime did not confirm completion.")
++        if (runtime_metadata.get("cellvgae_effective_graph_type") == "KNN Scanpy"
++                and not runtime_metadata.get("cellvgae_graph_patch_applied")):
++            raise RuntimeError("CellVGAE Scanpy graph correction was not applied.")
++        runtime_metadata["cellvgae_runtime_metadata_path"] = metadata_path
++        # AnnData .uns serialization cannot represent a JSON null seed.
++        if runtime_metadata.get("cellvgae_model_seed") is None:
++            runtime_metadata["cellvgae_model_seed"] = "uncontrolled"
++        current_embedding = runtime_metadata["cellvgae_runtime_embedding_path"]
++        if (embedding_path is not None
++                and os.path.realpath(embedding_path) != os.path.realpath(current_embedding)):
++            raise ValueError("embedding_path must identify the embedding produced by this CellVGAE run.")
++        embedding_path = current_embedding
+ 
+     if embedding_path is None:
+         candidates = []
+@@ -157,8 +179,9 @@
+             "hvg_key": hvg_key,
+             "dense_input_h5ad": dense_input_h5ad,
+             "raw_counts": raw_counts,
+-            "version": package_version("cellvgae"),
+-            "compute_device": "CPU" if cuda_visible_devices == "" else "GPU/CPU decided by CellVGAE runtime",
++            "version": runtime_metadata.get("cellvgae_runtime_version", "unknown"),
++            "compute_device": runtime_metadata.get(
++                "cellvgae_runtime_device", "not verified (existing embedding)"),
+             "cuda_visible_devices": cuda_visible_devices,
+             "hvg": hvg_use,
+             "khvg": khvg_use,
+@@ -168,6 +191,7 @@
+             "latent_dim": latent_dim,
+             "epochs": epochs,
+             "n_hvg": selected_gene_count(out),
++            **runtime_metadata,
+         },
+     )
+     return out

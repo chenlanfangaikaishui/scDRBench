@@ -1,0 +1,26 @@
+--- run_hyperparameter_sensitivity.py
++++ run_hyperparameter_sensitivity.py
+@@ -153,6 +153,7 @@
+     "save_h5ad",
+     "external_config_path",
+     "external_config_sha256",
++    "cellvgae_execution_sha256",
+ }
+ 
+ 
+@@ -269,6 +270,15 @@
+     value["save_h5ad"] = bool(save_h5ad)
+     value["external_config_path"] = external_config
+     value["external_config_sha256"] = external_config_sha256
++    if run.method.lower() == "cellvgae":
++        # Old successful runs used a different graph implementation. Do not
++        # silently reuse them when --resume is requested after this correction.
++        digest = hashlib.sha256()
++        for filename in ("cellvgae.py", "_run_cellvgae_seeded.py", "_cellvgae_graph_fix.py"):
++            path = PROJECT_ROOT / "methods" / filename
++            digest.update(filename.encode("utf-8"))
++            digest.update(path.read_bytes())
++        value["cellvgae_execution_sha256"] = digest.hexdigest()
+     return value
+ 
+ 

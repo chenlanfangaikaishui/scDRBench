@@ -1,0 +1,96 @@
+{
+  "captured_at_utc": "2026-08-04T04:49:45.837133+00:00",
+  "project_root": "<historical-path-redacted>",
+  "external_config": "<historical-path-redacted>",
+  "environments": [
+    {
+      "label": "main",
+      "requested_executable": "<historical-path-redacted>",
+      "python_info": {
+        "command": [
+          "<historical-path-redacted>",
+          "-c",
+          "import json,platform,sys; print(json.dumps({'executable':sys.executable,'version':sys.version,'platform':platform.platform()}))"
+        ],
+        "returncode": 0,
+        "output": "{\"executable\": \"<historical-path-redacted>\", \"version\": \"3.10.20 (main, Jun 11 2026, 15:17:37) [GCC 14.3.0]\", \"platform\": \"Linux-5.14.0-362.8.1.el9_3.x86_64-x86_64-with-glibc2.34\"}\n"
+      },
+      "pip_freeze": {
+        "returncode": 0,
+        "path": "<historical-path-redacted>"
+      },
+      "conda_explicit": {
+        "returncode": 0,
+        "path": "<historical-path-redacted>"
+      }
+    },
+    {
+      "label": "scvi",
+      "requested_executable": "<historical-path-redacted>",
+      "python_info": {
+        "command": [
+          "<historical-path-redacted>",
+          "-c",
+          "import json,platform,sys; print(json.dumps({'executable':sys.executable,'version':sys.version,'platform':platform.platform()}))"
+        ],
+        "returncode": 0,
+        "output": "{\"executable\": \"<historical-path-redacted>\", \"version\": \"3.10.20 (main, Jun 11 2026, 15:17:37) [GCC 14.3.0]\", \"platform\": \"Linux-5.14.0-362.8.1.el9_3.x86_64-x86_64-with-glibc2.34\"}\n"
+      },
+      "pip_freeze": {
+        "returncode": 0,
+        "path": "<historical-path-redacted>"
+      },
+      "conda_explicit": {
+        "returncode": 0,
+        "path": "<historical-path-redacted>"
+      }
+    },
+    {
+      "label": "ldvae",
+      "same_environment_as": "scvi"
+    },
+    {
+      "label": "cellvgae",
+      "requested_executable": "<historical-path-redacted>",
+      "python_info": {
+        "command": [
+          "<historical-path-redacted>",
+          "-c",
+          "import json,platform,sys; print(json.dumps({'executable':sys.executable,'version':sys.version,'platform':platform.platform()}))"
+        ],
+        "returncode": 0,
+        "output": "{\"executable\": \"<historical-path-redacted>\", \"version\": \"3.10.20 (main, Jun 11 2026, 15:17:37) [GCC 14.3.0]\", \"platform\": \"Linux-5.14.0-362.8.1.el9_3.x86_64-x86_64-with-glibc2.34\"}\n"
+      },
+      "pip_freeze": {
+        "returncode": 0,
+        "path": "<historical-path-redacted>"
+      },
+      "conda_explicit": {
+        "returncode": 0,
+        "path": "<historical-path-redacted>"
+      }
+    },
+    {
+      "label": "scgnn",
+      "requested_executable": "<historical-path-redacted>",
+      "python_info": {
+        "command": [
+          "<historical-path-redacted>",
+          "-c",
+          "import json,platform,sys; print(json.dumps({'executable':sys.executable,'version':sys.version,'platform':platform.platform()}))"
+        ],
+        "returncode": 0,
+        "output": "{\"executable\": \"<historical-path-redacted>\", \"version\": \"3.6.8 |Anaconda, Inc.| (default, Dec 30 2018, 01:22:34) \\n[GCC 7.3.0]\", \"platform\": \"Linux-5.14.0-362.8.1.el9_3.x86_64-x86_64-with-redhat-9.3-Blue_Onyx\"}\n"
+      },
+      "pip_freeze": {
+        "returncode": 0,
+        "path": "<historical-path-redacted>"
+      },
+      "conda_explicit": {
+        "returncode": 0,
+        "path": "<historical-path-redacted>"
+      }
+    }
+  ],
+  "publication_note": "Paths redacted for portability. Historical capture, not proof of manuscript run environment."
+}

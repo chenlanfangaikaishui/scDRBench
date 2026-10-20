@@ -1,0 +1,28 @@
+name: scdrbench-main
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip
+  - pip:
+      - numpy==1.26.4
+      - scipy==1.11.4
+      - scikit-learn==1.3.2
+      - pandas==2.1.4
+      - python-dateutil==2.9.0.post0
+      - joblib==1.4.2
+      - threadpoolctl==3.5.0
+      - matplotlib==3.8.4
+      - pillow==10.3.0
+      - pyparsing==3.1.4
+      - h5py==3.10.0
+      - anndata==0.10.8
+      - scanpy==1.10.2
+      - scikit-misc==0.3.1
+      - phate==1.0.11
+      - pacmap==0.8.0
+      - umap-learn==0.5.7
+      - numba==0.59.1
+      - llvmlite==0.42.0
+      - pynndescent==0.5.12
+      - POT==0.9.4

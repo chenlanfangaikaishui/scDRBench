@@ -1,0 +1,19 @@
+# DCA external environment
+# Recommended:
+#   conda create -n dca_env python=3.9 -y
+#   conda activate dca_env
+#   pip install -r requirements-dca.txt
+#
+# Then confirm:
+#   dca --help
+#
+# Then set external_tools.json:
+#   "dca": { "command": "/path/to/dca_env/bin/dca" }
+
+numpy
+scipy
+pandas
+h5py
+anndata
+tensorflow
+dca

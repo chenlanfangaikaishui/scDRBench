@@ -1,0 +1,21 @@
+# scVI / LDVAE external environment
+# Recommended:
+#   conda create -n scvi_env python=3.10 -y
+#   conda activate scvi_env
+#   pip install -r requirements-scvi.txt
+#
+# Then set external_tools.json:
+#   "scvi":  { "python": "/path/to/scvi_env/bin/python" }
+#   "ldvae": { "python": "/path/to/scvi_env/bin/python" }
+
+numpy
+scipy
+pandas
+python-dateutil
+h5py
+anndata
+scikit-learn
+joblib
+threadpoolctl
+scvi-tools
+torch

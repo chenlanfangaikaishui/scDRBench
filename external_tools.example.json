@@ -1,0 +1,21 @@
+{
+  "_comment": "Copy this file to external_tools.local.json and edit only the local copy.",
+  "scgnn": {
+    "dir": null,
+    "python": null,
+    "cuda_visible_devices": ""
+  },
+  "scvi": {
+    "python": null
+  },
+  "ldvae": {
+    "python": null
+  },
+  "dca": {
+    "command": null,
+    "python": null
+  },
+  "cellvgae": {
+    "python": null
+  }
+}
